@@ -130,3 +130,8 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 @media(max-width:600px){.mapbox iframe{height:320px}}
 .btn.fb{background:#1877f2;color:#fff;box-shadow:0 8px 20px rgba(24,119,242,.22)}
 .btn.fb.sm{width:42px;padding:0;justify-content:center}
+.btn.qa{background:#ff8a1f;color:#fff;box-shadow:0 8px 20px rgba(255,138,31,.28)}
+nav.m{flex-wrap:nowrap}
+nav.m a{white-space:nowrap}
+@media(max-width:1240px) and (min-width:1081px){nav.m a{padding:10px 8px;font-size:15px}}
+@media(min-width:861px){.hero .w{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}.hero .btns .btn{padding:0 18px}}
