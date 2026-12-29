@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แอดมิน | VR LAW</title>
+<meta name="claude:search" content="หน้าแอดมินสำหรับโพสต์กิจกรรมของสำนักกฎหมาย มีช่องรหัสผ่าน เลือกรูปหลายรูป พิมพ์แคปชั่น และจัดการโพสต์ที่ขึ้นเว็บ เป็นหน้าจัดการเนื้อหาแบบเรียบง่ายโทนขาวฟ้า">
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<style>
+.adm{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+.adm header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.adm header img{width:46px;height:46px}
+.adm header h1{font-size:24px;margin:0}
+.adm header .sp{margin-left:auto}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 6px 20px rgba(20,60,120,.05)}
+.drop{border:2px dashed #b9d4f5;border-radius:14px;padding:26px;text-align:center;background:var(--soft);cursor:pointer;display:block}
+.drop b{display:block;font-size:17px;color:var(--blue2)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.thumbs div{position:relative}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:14px}
+.msg{margin-top:12px;font-size:15px}.msg.err{color:#c62828}.msg.ok{color:#0a7d3e}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row img.cv{width:110px;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--soft)}
+.row textarea{width:100%;min-height:70px;font:15px inherit;font-family:inherit;padding:8px 10px;border:1px solid #d6e1ef;border-radius:10px}
+.row .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.row .acts2 button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.row .acts2 .del{color:#c62828;border-color:#f2c4c4}
+.row .acts2 .del.sure{background:#c62828;color:#fff}
+.pill2{font-size:13px;padding:2px 10px;border-radius:999px;background:#e6fbf1;color:#0a7d3e}
+.pill2.off{background:#f1f1f1;color:#777}
+[hidden]{display:none!important}
+@media(max-width:520px){.row{grid-template-columns:80px minmax(0,1fr)}.row img.cv{width:80px}}
+</style></head><body>
+<div class="adm">
+<header><img src="logo.png" alt=""><h1>แอดมิน VR LAW</h1><a class="sp more" href="activity.html" style="margin:0">ดูหน้ากิจกรรม →</a></header>
+
+<div class="box" id="login">
+<h2 style="font-size:22px">เข้าสู่ระบบ</h2>
+<form class="f" id="lf"><label>รหัสผ่าน<input type="password" id="pw" autocomplete="current-password" required></label>
+<button class="btn c" type="submit" id="lb">เข้าสู่ระบบ</button></form>
+<div class="msg" id="lm"></div></div>
+
+<div id="app" hidden>
+<div class="tabs" id="tabs"><button type="button" aria-pressed="true" data-v="new">โพสต์ใหม่</button><button type="button" aria-pressed="false" data-v="list">โพสต์ทั้งหมด</button><button type="button" aria-pressed="false" id="out">ออกจากระบบ</button></div>
+
+<div class="box" id="v-new">
+<form class="f" id="pf">
+<label class="drop" for="files"><b>📷 เลือกรูป (เลือกได้หลายรูป)</b><span class="note">หรือลากรูปมาวางที่นี่ · ระบบย่อรูปให้อัตโนมัติ</span></label>
+<input type="file" id="files" accept="image/*" multiple hidden>
+<div class="thumbs" id="th"></div>
+<label>แคปชั่น<textarea id="cap" placeholder="เช่น ร่วมประชุมคณะกรรมการสภาทนายความจังหวัดพระประแดง"></textarea></label>
+<button class="btn c" type="submit" id="pb">✅ โพสต์ขึ้นเว็บ</button>
+</form><div class="msg" id="pm"></div></div>
+
+<div class="box" id="v-list" hidden><div id="list"><p class="note">กำลังโหลด...</p></div></div>
+</div>
+</div>
+
+<script>{
+const API=window.VR_API;
+let PASS='';try{PASS=sessionStorage.getItem('vr_admin')||''}catch(e){}
+const $=id=>document.getElementById(id);
+const IMG=(id,w)=>'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+w;
+async function call(op,extra){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({admin:1,op,pass:PASS},extra||{}))});return r.json()}
+function setMsg(el,t,cls){el.textContent=t;el.className='msg '+(cls||'')}
+
+/* login */
+async function tryLogin(){if(!API){setMsg($('lm'),'ยังไม่ได้ตั้งค่า config.js','err');return}
+$('lb').disabled=true;setMsg($('lm'),'กำลังตรวจสอบ...');
+try{const j=await call('login');if(j.ok){try{sessionStorage.setItem('vr_admin',PASS)}catch(e){}$('login').hidden=true;$('app').hidden=false}
+else{setMsg($('lm'),j.error||'เข้าสู่ระบบไม่ได้','err');PASS=''}}catch(e){setMsg($('lm'),'เชื่อมต่อระบบไม่ได้','err')}
+$('lb').disabled=false}
+$('lf').addEventListener('submit',e=>{e.preventDefault();PASS=$('pw').value;tryLogin()});
+if(PASS)tryLogin();
+$('out').onclick=()=>{try{sessionStorage.removeItem('vr_admin')}catch(e){}PASS='';location.reload()};
+
+/* tabs */
+document.querySelectorAll('#tabs [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+$('v-new').hidden=b.dataset.v!=='new';$('v-list').hidden=b.dataset.v!=='list';if(b.dataset.v==='list')loadList()});
+
+/* pick + resize */
+let picked=[];
+function addFiles(fl){[...fl].filter(f=>f.type.startsWith('image/')).forEach(f=>picked.push({f,url:URL.createObjectURL(f)}));drawThumbs()}
+function drawThumbs(){const th=$('th');th.textContent='';picked.forEach((p,i)=>{const d=document.createElement('div');const im=document.createElement('img');im.src=p.url;im.alt='';
+const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','เอารูปออก');x.onclick=()=>{URL.revokeObjectURL(p.url);picked.splice(i,1);drawThumbs()};d.append(im,x);th.append(d)})}
+$('files').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+const drop=document.querySelector('.drop');
+['dragover','dragenter'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.style.borderColor='var(--blue)'}));
+drop.addEventListener('dragleave',()=>drop.style.borderColor='');
+drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';addFiles(e.dataTransfer.files)});
+function resize(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=()=>rej(new Error('อ่านรูปไม่ได้'));img.src=URL.createObjectURL(file)})}
+
+/* publish */
+$('pf').addEventListener('submit',async e=>{e.preventDefault();const cap=$('cap').value.trim();
+if(!cap&&!picked.length){setMsg($('pm'),'ใส่รูปหรือแคปชั่นก่อน','err');return}
+const pb=$('pb');pb.disabled=true;const ids=[];
+try{for(let i=0;i<picked.length;i++){setMsg($('pm'),'กำลังอัปโหลดรูป '+(i+1)+' / '+picked.length+' ...');
+const data=await resize(picked[i].f,1600);const j=await call('upload',{data});if(!j.ok)throw new Error(j.error||'อัปโหลดไม่สำเร็จ');ids.push(j.id)}
+setMsg($('pm'),'กำลังโพสต์...');const j=await call('publish',{caption:cap,photos:ids});if(!j.ok)throw new Error(j.error);
+picked.forEach(p=>URL.revokeObjectURL(p.url));picked=[];drawThumbs();$('cap').value='';
+$('pm').textContent='';const ok=document.createElement('span');ok.textContent='✅ โพสต์แล้ว ';const a=document.createElement('a');a.href='activity.html#'+j.id;a.textContent='ดูโพสต์ →';$('pm').append(ok,a);$('pm').className='msg ok'}
+catch(err){setMsg($('pm'),'⚠️ '+err.message,'err')}
+pb.disabled=false});
+
+/* list */
+async function loadList(){const L=$('list');L.textContent='กำลังโหลด...';
+try{const j=await call('list');L.textContent='';if(!j.ok){L.textContent=j.error;return}
+if(!j.items.length){L.textContent='ยังไม่มีโพสต์';return}
+j.items.forEach(p=>{const r=document.createElement('div');r.className='row';
+const cv=document.createElement('img');cv.className='cv';cv.alt='';if(p.photos[0])cv.src=IMG(p.photos[0],300);else cv.src='logo.png';
+const b=document.createElement('div');const top=document.createElement('div');top.className='note';top.textContent=p.date+' · '+p.photos.length+' รูป ';
+const st=document.createElement('span');st.className='pill2'+(p.show?'':' off');st.textContent=p.show?'แสดงบนเว็บ':'ซ่อนอยู่';top.append(st);
+const ta=document.createElement('textarea');ta.value=p.caption;
+const ac=document.createElement('div');ac.className='acts2';
+const btn=(t,cls,fn)=>{const x=document.createElement('button');x.type='button';x.textContent=t;if(cls)x.className=cls;x.onclick=fn;ac.append(x);return x};
+const note=document.createElement('span');note.className='note';
+btn('💾 บันทึกแคปชั่น','',async()=>{note.textContent='กำลังบันทึก...';const j=await call('edit',{id:p.id,caption:ta.value});note.textContent=j.ok?'บันทึกแล้ว':j.error});
+btn(p.show?'🙈 ซ่อน':'🌐 แสดง','',async()=>{const j=await call('show',{id:p.id,show:!p.show});if(j.ok)loadList();else note.textContent=j.error});
+const del=btn('🗑 ลบ','del',async()=>{if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='กดอีกครั้งเพื่อลบถาวร';setTimeout(()=>{del.classList.remove('sure');del.textContent='🗑 ลบ'},4000);return}
+note.textContent='กำลังลบ...';const j=await call('delete',{id:p.id});if(j.ok)loadList();else note.textContent=j.error});
+ac.append(note);b.append(top,ta,ac);r.append(cv,b);L.append(r)})}
+catch(e){L.textContent='โหลดไม่สำเร็จ'}}
+}</script>
+</body></html>
