@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LegalService","name":"VR LAW สำนักกฎหมายวีอาร์ลอว์","alternateName":"ทนายความจังหวัดสมุทรปราการ","url":"https://www.vrlaw.in.th/","logo":"https://www.vrlaw.in.th/logo.png","image":"https://www.vrlaw.in.th/lawyer.jpg","telephone":"+66959454541","address":{"@type":"PostalAddress","streetAddress":"บุญศิริ ซอย 16","addressLocality":"ต.บางเมือง อ.เมืองสมุทรปราการ","addressRegion":"สมุทรปราการ","addressCountry":"TH"},"areaServed":"TH","sameAs":["https://www.facebook.com/profile.php?id=100063521741642","https://lin.ee/6MtB9AO"]}</script>
-<link rel="stylesheet" href="style.css?v=2612300708">
-<script src="config.js?v=2612300708"></script>
+<link rel="stylesheet" href="style.css?v=2612301819">
+<script src="config.js?v=2612301819"></script>
 </head><body>
 <header class="top"><div class="w">
 <a class="logo" href="index.html"><img src="logo.png" alt="โลโก้ VR LAW" width="46" height="46"><span>VR LAW<small>สำนักกฎหมายวีอาร์ลอว์</small></span></a>
@@ -51,6 +51,7 @@ let sx=0;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:
 function card(p){const a=el('article','post2');if(okId(p.id))a.id=p.id;
 const m=el('div','meta');const lg=el('img');lg.src='logo.png';lg.alt='';const sp=el('span');sp.append(el('b',null,'VR LAW'),el('br'),document.createTextNode(thDate(p.date)));m.append(lg,sp);a.append(m);
 if(p.caption){const c=el('p',null,p.caption);c.style.whiteSpace='pre-wrap';a.append(c)}
+const vids=(p.photos||[]).filter(x=>/^yt:[\w-]{11}$/.test(x));if(vids.length){const vg=el('div','pics n1');vids.slice(0,2).forEach(v=>{const f=el('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.slice(3);f.title=p.caption?p.caption.slice(0,80):'วิดีโอกิจกรรม';f.loading='lazy';f.allow='accelerometer;encrypted-media;gyroscope;picture-in-picture';f.allowFullscreen=true;f.style.cssText='width:100%;aspect-ratio:16/9;border:0;display:block';vg.append(f)});a.append(vg)}
 const ph=(p.photos||[]).filter(okId);if(ph.length){const g=el('div','pics n'+Math.min(ph.length,4));
 ph.slice(0,4).forEach((id,i)=>{const im=el('img');im.src=IMG(id,900);im.alt=p.caption?p.caption.slice(0,80):'ภาพกิจกรรม';im.loading='lazy';im.onclick=()=>openLb(ph,i);
 if(i===3&&ph.length>4){const w=el('span','more-n');w.dataset.more='+'+(ph.length-4);w.append(im);w.onclick=()=>openLb(ph,3);g.append(w)}else g.append(im)});a.append(g)}

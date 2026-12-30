@@ -112,7 +112,7 @@ async function loadList(){const L=$('list');L.textContent='กำลังโห
 try{const j=await call('list');L.textContent='';if(!j.ok){L.textContent=j.error;return}
 if(!j.items.length){L.textContent='ยังไม่มีโพสต์';return}
 j.items.forEach(p=>{const r=document.createElement('div');r.className='row';
-const cv=document.createElement('img');cv.className='cv';cv.alt='';if(p.photos[0])cv.src=IMG(p.photos[0],300);else cv.src='logo.png';
+const cv=document.createElement('img');cv.className='cv';cv.alt='';if(p.photos[0])cv.src=p.photos[0].startsWith('yt:')?'https://img.youtube.com/vi/'+p.photos[0].slice(3)+'/mqdefault.jpg':IMG(p.photos[0],300);else cv.src='logo.png';
 const b=document.createElement('div');const top=document.createElement('div');top.className='note';top.textContent=p.date+' · '+p.photos.length+' รูป ';
 const st=document.createElement('span');st.className='pill2'+(p.show?'':' off');st.textContent=p.show?'แสดงบนเว็บ':'ซ่อนอยู่';top.append(st);
 const ta=document.createElement('textarea');ta.value=p.caption;
